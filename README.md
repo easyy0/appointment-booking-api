@@ -1,8 +1,6 @@
 # Appointment Booking API
 
-REST API for managing specialists, appointment slots, and reservations.
-
-Small Spring Boot backend application for booking appointments with specialists.
+Spring Boot REST API for booking appointments with specialists, managing available time slots, and handling reservations.
 
 ## Tech Stack
 
@@ -15,11 +13,16 @@ Small Spring Boot backend application for booking appointments with specialists.
 * Gradle
 * JUnit 5
 * Mockito
+* MockMvc
 * Bean Validation
+
+## Project Scope
+
+The goal of the project is to demonstrate common Spring Boot backend concepts including REST APIs, DTOs, validation, service-layer logic, persistence, and testing.
 
 ## Running the Application
 
-The application uses PostgreSQL with the following local configuration:
+The application uses PostgreSQL with the following configuration:
 
 ```properties
 spring.datasource.url=jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5431}/${DB_NAME:appointmentbooking}
@@ -27,8 +30,7 @@ spring.datasource.username=${DB_USERNAME}
 spring.datasource.password=${DB_PASSWORD}
 ```
 
-The defaults are meant for local development only. For a different database setup, provide these environment variables:
-
+The application can be configured using the following environment variables:
 ```properties
 DB_HOST=localhost
 DB_PORT=5431
@@ -37,15 +39,15 @@ DB_USERNAME=YOUR_USERNAME
 DB_PASSWORD=YOUR_PASSWORD
 ```
 
-For local development, copy `.env.example` to `.env` and fill in your database credentials. The application imports `.env` automatically if the file exists.
+Copy `.env.example` to `.env` and fill in your database credentials. The application imports `.env` automatically if the file exists.
 
-Hibernate schema generation is enabled for local development:
+Hibernate schema generation is enabled:
 
 ```properties
 spring.jpa.hibernate.ddl-auto=create-drop
 ```
 
-The schema is recreated on each application start, so all local data is removed between runs.
+The database schema is recreated on application startup.
 
 Run the application:
 
@@ -166,4 +168,4 @@ The project contains automated tests covering:
 * exception handling,
 * controller behavior.
 
-JUnit 5 and Mockito are used for unit testing.
+JUnit 5, Mockito, and MockMvc are used for testing.
