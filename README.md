@@ -37,7 +37,7 @@ DB_USERNAME=YOUR_USERNAME
 DB_PASSWORD=YOUR_PASSWORD
 ```
 
-An example file is available in `.env.example`. A local `.env` file should not be committed.
+For local development, copy `.env.example` to `.env` and fill in your database credentials. The application imports `.env` automatically if the file exists.
 
 Hibernate schema generation is enabled for local development:
 
@@ -45,7 +45,7 @@ Hibernate schema generation is enabled for local development:
 spring.jpa.hibernate.ddl-auto=create-drop
 ```
 
-The schema is recreated on each application start, so all local data is removed between runs. In a production application this would typically be replaced with Flyway or Liquibase migrations.
+The schema is recreated on each application start, so all local data is removed between runs.
 
 Run the application:
 
