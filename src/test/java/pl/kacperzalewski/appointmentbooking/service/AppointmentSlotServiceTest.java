@@ -9,6 +9,7 @@ import pl.kacperzalewski.appointmentbooking.exception.InvalidAppointmentSlotTime
 import pl.kacperzalewski.appointmentbooking.mapper.AppointmentSlotMapper;
 import pl.kacperzalewski.appointmentbooking.mapper.SpecialistMapper;
 import pl.kacperzalewski.appointmentbooking.repository.AppointmentSlotRepository;
+import pl.kacperzalewski.appointmentbooking.repository.SpecialistRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -31,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class AppointmentSlotServiceTest {
 
     @Mock
-    private SpecialistService specialistService;
+    private SpecialistRepository specialistRepository;
 
     @Mock
     private AppointmentSlotRepository appointmentSlotRepository;
@@ -43,7 +45,7 @@ public class AppointmentSlotServiceTest {
     void setUp() {
         SpecialistMapper specialistMapper = new SpecialistMapper();
         this.appointmentSlotMapper = new AppointmentSlotMapper(specialistMapper);
-        this.appointmentSlotService = new AppointmentSlotService(specialistService, appointmentSlotRepository, appointmentSlotMapper);
+        this.appointmentSlotService = new AppointmentSlotService(specialistRepository, appointmentSlotRepository, appointmentSlotMapper);
     }
 
     @Test
@@ -108,6 +110,9 @@ public class AppointmentSlotServiceTest {
                 List.of(slot1)
         );
 
+        when(specialistRepository.existsById(specialist.getId()))
+                .thenReturn(true);
+
         when(appointmentSlotRepository.findAvailableSlotsBySpecialistId(1L, Pageable.unpaged()))
                 .thenReturn(mockedSlots);
 
@@ -144,8 +149,8 @@ public class AppointmentSlotServiceTest {
                 request.endTime()
         )).thenReturn(false);
 
-        when(specialistService.getEntityById(specialist.getId()))
-                .thenReturn(specialist);
+        when(specialistRepository.findById(specialist.getId()))
+                .thenReturn(Optional.of(specialist));
 
         when(appointmentSlotRepository.save(any(AppointmentSlot.class)))
                 .thenReturn(slot);

@@ -1,5 +1,6 @@
 package pl.kacperzalewski.appointmentbooking.service;
 
+import org.springframework.transaction.annotation.Transactional;
 import pl.kacperzalewski.appointmentbooking.dto.create.CreateReservationRequest;
 import pl.kacperzalewski.appointmentbooking.dto.response.ReservationResponse;
 import pl.kacperzalewski.appointmentbooking.entity.AppointmentSlot;
@@ -40,6 +41,7 @@ public class ReservationService {
         return reservationMapper.toResponse(reservation);
     }
 
+    @Transactional
     public ReservationResponse create(CreateReservationRequest request) {
         if (reservationRepository.existsByAppointmentSlotId(request.appointmentSlotId())) {
             throw new AppointmentSlotAlreadyReservedException(request.appointmentSlotId());

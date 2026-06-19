@@ -1,5 +1,6 @@
 package pl.kacperzalewski.appointmentbooking.service;
 
+import org.springframework.transaction.annotation.Transactional;
 import pl.kacperzalewski.appointmentbooking.dto.create.CreateAppointmentSlotRequest;
 import pl.kacperzalewski.appointmentbooking.dto.response.AppointmentSlotResponse;
 import pl.kacperzalewski.appointmentbooking.entity.AppointmentSlot;
@@ -7,8 +8,10 @@ import pl.kacperzalewski.appointmentbooking.entity.Specialist;
 import pl.kacperzalewski.appointmentbooking.exception.AppointmentSlotConflictException;
 import pl.kacperzalewski.appointmentbooking.exception.AppointmentSlotNotFoundException;
 import pl.kacperzalewski.appointmentbooking.exception.InvalidAppointmentSlotTimeException;
+import pl.kacperzalewski.appointmentbooking.exception.SpecialistNotFoundException;
 import pl.kacperzalewski.appointmentbooking.mapper.AppointmentSlotMapper;
 import pl.kacperzalewski.appointmentbooking.repository.AppointmentSlotRepository;
+import pl.kacperzalewski.appointmentbooking.repository.SpecialistRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -18,18 +21,18 @@ import java.time.LocalDateTime;
 @Service
 public class AppointmentSlotService {
 
-    private final SpecialistService specialistService;
+    private final SpecialistRepository specialistRepository;
 
     private final AppointmentSlotRepository appointmentSlotRepository;
 
     private final AppointmentSlotMapper appointmentSlotMapper;
 
     public AppointmentSlotService(
-            SpecialistService specialistService,
+            SpecialistRepository specialistRepository,
             AppointmentSlotRepository appointmentSlotRepository,
             AppointmentSlotMapper appointmentSlotMapper
     ) {
-        this.specialistService = specialistService;
+        this.specialistRepository = specialistRepository;
         this.appointmentSlotRepository = appointmentSlotRepository;
         this.appointmentSlotMapper = appointmentSlotMapper;
     }
@@ -49,13 +52,16 @@ public class AppointmentSlotService {
     }
 
     public Page<AppointmentSlotResponse> getAvailableForSpecialist(Long specialistId, Pageable pageable) {
-        specialistService.ensureExists(specialistId);
+        if (!specialistRepository.existsById(specialistId)) {
+            throw new SpecialistNotFoundException(specialistId);
+        }
 
         Page<AppointmentSlot> availableSlots = appointmentSlotRepository.findAvailableSlotsBySpecialistId(specialistId, pageable);
 
         return appointmentSlotMapper.toResponsePage(availableSlots);
     }
 
+    @Transactional
     public AppointmentSlotResponse create(CreateAppointmentSlotRequest request) {
         if (request.startTime().isBefore(LocalDateTime.now())) {
             throw new InvalidAppointmentSlotTimeException("Start time cannot be in the past");
@@ -75,7 +81,8 @@ public class AppointmentSlotService {
             throw new AppointmentSlotConflictException("Appointment slot overlaps with existing slot");
         }
 
-        Specialist specialist = specialistService.getEntityById(request.specialistId());
+        Specialist specialist = specialistRepository.findById(request.specialistId())
+                .orElseThrow(() -> new SpecialistNotFoundException(request.specialistId()));
 
         AppointmentSlot created = AppointmentSlot.builder()
                 .specialist(specialist)

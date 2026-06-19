@@ -8,7 +8,6 @@ import pl.kacperzalewski.appointmentbooking.exception.SpecialistHasAppointmentSl
 import pl.kacperzalewski.appointmentbooking.exception.SpecialistNotFoundException;
 import pl.kacperzalewski.appointmentbooking.mapper.SpecialistMapper;
 import pl.kacperzalewski.appointmentbooking.repository.SpecialistRepository;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,7 +21,7 @@ public class SpecialistService {
     public SpecialistService(
             SpecialistRepository specialistRepository,
             SpecialistMapper specialistMapper,
-            @Lazy AppointmentSlotService appointmentSlotService
+            AppointmentSlotService appointmentSlotService
     ) {
         this.specialistRepository = specialistRepository;
         this.specialistMapper = specialistMapper;
